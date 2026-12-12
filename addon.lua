@@ -26,7 +26,7 @@ local ATTRIBUTE_HANDLER = [[
 
 	if name == 'item' then
 		-- update when the item attribute changes
-		if value and not self:IsShown() and not (bindingParent == 'EXTRAACTIONBUTTON1' and HasExtraActionBar()) then
+		if value and not self:IsShown() and self:GetAttribute('state-visible') ~= 'hide' and not (bindingParent == 'EXTRAACTIONBUTTON1' and HasExtraActionBar()) then
 			self:Show()
 		elseif not value then
 			self:Hide()
@@ -34,9 +34,13 @@ local ATTRIBUTE_HANDLER = [[
 		end
 	elseif name == 'state-visible' then
 		-- there is (or was) a pet battle
-		if value == 'show' and self:GetAttribute('item') ~= nil then
-			-- trigger an update to check if we should show an item
-			self:Show()
+		if value == 'show' then
+			if self:GetAttribute('item') ~= nil then
+				self:Show()
+			end
+
+			-- trigger an update to check if we should show an item, the item attribute
+			-- will have been cleared if we were previously hidden by the state driver
 			self:CallMethod('UpdateState')
 		else
 			self:Hide()
@@ -180,6 +184,9 @@ function button:UpdateState()
 	if itemLink then
 		if itemLink ~= self:GetItemLink() then
 			self:SetItem(itemLink)
+		elseif self:GetAttribute('item') == nil and self:GetAttribute('state-visible') ~= 'hide' then
+			-- same item, but the state driver cleared the attribute while we were hidden
+			addon:DeferMethod(self, 'UpdateAttributes')
 		end
 	elseif self:IsShown() then
 		self:Reset()
