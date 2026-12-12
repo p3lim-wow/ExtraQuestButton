@@ -225,7 +225,7 @@ function addon:GetClosestQuestItem(maxDistanceYd, zoneOnly, trackingOnly)
 			if
 				C_QuestLog.IsWorldQuest(questID) or
 				info.questClassification == Enum.QuestClassification.BonusObjective or
-				(trackingOnly and not info.isHidden)
+				(not trackingOnly and not info.isHidden)
 			then
 				processQuest(questID, maxDistanceYd, zoneOnly, mapID, x, y)
 			end
