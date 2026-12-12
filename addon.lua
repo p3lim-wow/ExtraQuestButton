@@ -15,6 +15,7 @@ local DEFAULTS = {
 	artworkAlpha = 1,
 	artworkStyle = 'Default',
 	noCooldownText = false,
+	noHotKeyText = false,
 	trackingOnly = false,
 	zoneOnly = false,
 	distanceYd = 1000,
@@ -305,6 +306,7 @@ function button:OnSettingsChanged(layoutName)
 	self:SetArtworkStyle(profile.artworkStyle)
 	self:SetArtworkAlpha(profile.artworkAlpha)
 	self:EnableCooldownText(not profile.noCooldownText)
+	self:EnableHotKeyText(not profile.noHotKeyText)
 
 	-- TODO: move this to the library
 	local pos = profile.position
@@ -469,6 +471,18 @@ LEM:AddFrameSettings(button, {
 		set = function(layoutName, value)
 			ExtraQuestButtonDB3.profiles[layoutName].noCooldownText = value
 			button:EnableCooldownText(not value)
+		end,
+	},
+	{
+		name = L['Hide hotkey'],
+		kind = LEM.SettingType.Checkbox,
+		default = DEFAULTS.noHotKeyText,
+		get = function(layoutName)
+			return ExtraQuestButtonDB3.profiles[layoutName].noHotKeyText
+		end,
+		set = function(layoutName, value)
+			ExtraQuestButtonDB3.profiles[layoutName].noHotKeyText = value
+			button:EnableHotKeyText(not value)
 		end,
 	},
 	{

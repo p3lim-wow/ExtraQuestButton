@@ -71,7 +71,9 @@ local function onRangeUpdate(self, elapsed)
 			self.HotKey:SetTextColor(0.6, 0.6, 0.6)
 		end
 
-		if self.HotKey:GetText() == RANGE_INDICATOR then
+		if not self.isHotKeyTextEnabled then
+			self.HotKey:Hide()
+		elseif self.HotKey:GetText() == RANGE_INDICATOR then
 			self.HotKey:SetShown(inRange ~= nil)
 		else
 			self.HotKey:Show()
@@ -104,6 +106,11 @@ end
 
 function buttonMixin:EnableCooldownText(state)
 	self.Cooldown:SetHideCountdownNumbers(not state)
+end
+
+function buttonMixin:EnableHotKeyText(state)
+	self.isHotKeyTextEnabled = state
+	self.HotKey:SetShown(state)
 end
 
 function buttonMixin:SetArtworkStyle(kind)
@@ -185,6 +192,7 @@ function addon:CreateExtraButton(extraTemplates)
 	HotKey:SetJustifyH('RIGHT')
 	HotKey:SetWordWrap(false)
 	Button.HotKey = HotKey
+	Button.isHotKeyTextEnabled = true
 
 	local Count = overlayParent:CreateFontString('$parentCount', 'ARTWORK', 'NumberFontNormal')
 	Count:SetPoint('BOTTOMRIGHT', -6, 6)
