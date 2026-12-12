@@ -244,7 +244,7 @@ function button:UpdateAttributes()
 		return
 	end
 
-	if self:IsItemEmpty() then
+	if self:IsItemEmpty() or self:GetAttribute('state-visible') == 'hide' then
 		self:SetAttribute('item', nil)
 		self:ClearCooldown()
 	else
