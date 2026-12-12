@@ -72,6 +72,10 @@ local function isQuestOnCurrentMap(questID, mapID)
 	return false
 end
 
+local function hasQuestAreaData(questID)
+	return data.accurateQuestAreas[questID] ~= nil or data.inaccurateQuestAreas[questID] ~= nil
+end
+
 local function getValidQuestItem(questID, mapID, itemLink, itemID)
 	local showWhenComplete, _
 	if not itemLink then
@@ -212,7 +216,7 @@ function addon:GetClosestQuestItem(maxDistanceYd, zoneOnly, trackingOnly)
 	-- process tracked quests
 	for index = 1, C_QuestLog.GetNumQuestWatches() do
 		local questID = C_QuestLog.GetQuestIDForQuestWatchIndex(index)
-		if questID and QuestHasPOIInfo(questID) then
+		if questID and (QuestHasPOIInfo(questID) or hasQuestAreaData(questID)) then
 			processQuest(questID, maxDistanceYd, zoneOnly, mapID, x, y)
 		end
 	end
@@ -220,7 +224,7 @@ function addon:GetClosestQuestItem(maxDistanceYd, zoneOnly, trackingOnly)
 	-- process world quests / bonus objectives / quest log
 	for index = 1, C_QuestLog.GetNumQuestLogEntries() do
 		local info = C_QuestLog.GetInfo(index)
-		if info and not info.isHeader and info.hasLocalPOI then
+		if info and not info.isHeader and (info.hasLocalPOI or hasQuestAreaData(info.questID)) then
 			local questID = info.questID
 			if
 				C_QuestLog.IsWorldQuest(questID) or
